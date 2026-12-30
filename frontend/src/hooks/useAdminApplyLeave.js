@@ -37,7 +37,8 @@ export const useAdminApplyLeave = (onSuccess, employees = []) => {
         compOffs,
         available_leaves: profile?.available_leaves || 0,
         comp_off_leaves: profile?.comp_off_leaves || 0,
-        profile 
+        monthly_leave_balance: profile?.monthly_leave_balance || 0,
+        profile
       };
     },
     enabled: !!selectedEmployeeId && employees.length > 0
@@ -112,11 +113,11 @@ export const useAdminApplyLeave = (onSuccess, employees = []) => {
       const monthsSinceJoining = (diffYears * 12) + diffMonths;
 
       const inProbation = monthsSinceJoining < 6;
-      let availablePaid = (employeeData.available_leaves || 0) + (employeeData.comp_off_leaves || 0);
-      
-      const breakdown = calculateMultiDateBreakdown(expandedDates, availablePaid, isHalfDay, holidaysList);
+      const paidTotal = (employeeData.available_leaves || 0) + (employeeData.comp_off_leaves || 0) + (employeeData.monthly_leave_balance || 0);
+
+      const breakdown = calculateMultiDateBreakdown(expandedDates, paidTotal, isHalfDay, holidaysList);
       breakdown.inProbation = inProbation;
-      breakdown.actualBalance = (employeeData.available_leaves || 0) + (employeeData.comp_off_leaves || 0);
+      breakdown.actualBalance = paidTotal;
       
       setLeaveBreakdown(breakdown);
     } else {
@@ -141,7 +142,7 @@ export const useAdminApplyLeave = (onSuccess, employees = []) => {
     formattedDates.sort();
 
     // Synchronously calculate working days to avoid stale state issues
-    const syncBreakdown = calculateMultiDateBreakdown(expandedDates, (employeeData?.available_leaves || 0) + (employeeData?.comp_off_leaves || 0), data.is_half_day, holidaysList);
+    const syncBreakdown = calculateMultiDateBreakdown(expandedDates, (employeeData?.available_leaves || 0) + (employeeData?.comp_off_leaves || 0) + (employeeData?.monthly_leave_balance || 0), data.is_half_day, holidaysList);
 
     const requestPayload = {
       employee_id: selectedEmployeeId,

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Download, ArrowLeft, Mail, Calendar, ShieldC
 import { useQuery } from '@tanstack/react-query';
 import { API_BASE_URL } from '../../utils/config';
 import LeaveHistoryTimeline from '../../components/leaves/LeaveHistoryTimeline';
+import { monthlyPaidFor } from '../../utils/monthlyPaidSplit';
 
 // Fetch specific employee info
 const fetchEmployee = async (id) => {
@@ -121,8 +122,6 @@ export default function HREmployeeDetail() {
   const calculateSummary = () => {
     let totalWorkingDays = 0;
     let daysPresent = 0;
-    let paidLeaveUsed = 0;
-    let unpaidLeaveUsed = 0;
     let halfDaysUsed = 0;
     let pendingLeaves = 0;
 
@@ -137,11 +136,6 @@ export default function HREmployeeDetail() {
           if (leave.leave_type.toLowerCase().includes('half')) {
             halfDaysUsed += 0.5;
             daysPresent += 0.5;
-            if (leave.leave_type.toLowerCase().includes('unpaid')) unpaidLeaveUsed += 0.5;
-            else paidLeaveUsed += 0.5;
-          } else {
-            if (leave.leave_type.toLowerCase().includes('unpaid')) unpaidLeaveUsed++;
-            else paidLeaveUsed++;
           }
         } else if (leave.status === 'pending' || leave.status === 'withdrawal_requested') {
           if (leave.leave_type.toLowerCase().includes('half')) {
@@ -160,6 +154,9 @@ export default function HREmployeeDetail() {
         compOffsEarned++;
       }
     }
+
+    // Paid vs unpaid: monthly leave and comp-offs, carried forward from earlier months
+    const { paid: paidLeaveUsed, unpaid: unpaidLeaveUsed } = monthlyPaidFor(employee, leaves, compOffs, currentDate.getFullYear(), currentDate.getMonth());
 
     return { totalWorkingDays, daysPresent, paidLeaveUsed, unpaidLeaveUsed, halfDaysUsed, pendingLeaves, compOffsEarned };
   };
@@ -367,6 +364,10 @@ export default function HREmployeeDetail() {
               <div className="flex justify-between items-center p-2 rounded-xl bg-emerald-50 border border-emerald-100">
                 <span className="text-emerald-800 font-medium">Paid Leaves Used</span>
                 <span className="font-bold text-emerald-900 text-base">{summary.paidLeaveUsed}</span>
+              </div>
+              <div className="flex justify-between items-center p-2 rounded-xl bg-red-50 border border-red-100">
+                <span className="text-red-800 font-medium">Unpaid Leaves</span>
+                <span className="font-bold text-red-900 text-base">{summary.unpaidLeaveUsed}</span>
               </div>
               <div className="flex justify-between items-center p-2 rounded-xl bg-purple-50/50 border border-purple-100">
                 <span className="text-purple-800 font-medium">Half Days Used</span>

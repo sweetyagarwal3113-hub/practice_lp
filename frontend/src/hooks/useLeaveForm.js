@@ -15,7 +15,7 @@ export const useLeaveForm = (onSuccess) => {
   const { data: leaveTypes = [], isLoading: loadingTypes } = useLeaveTypes();
   const { data: myLeaves = [] } = useMyRequests();
   const { data: myCompOffs = [] } = useMyCompOffs();
-  const { data: { available_leaves = 0, comp_off_leaves = 0 } = {} } = useMyBalances();
+  const { data: { available_leaves = 0, comp_off_leaves = 0, monthly_leave_balance = 0 } = {} } = useMyBalances();
   const { holidaysList } = useHolidays();
   const createRequest = useCreateRequest();
   const toast = useToast();
@@ -98,20 +98,20 @@ export const useLeaveForm = (onSuccess) => {
       const monthsSinceJoining = (diffYears * 12) + diffMonths;
 
       const inProbation = monthsSinceJoining < 6;
-      let availablePaid = (available_leaves || 0) + (comp_off_leaves || 0);
-      
-      const breakdown = calculateMultiDateBreakdown(expandedDates, availablePaid, isHalfDay, holidaysList);
-      
+      const paidTotal = (available_leaves || 0) + (comp_off_leaves || 0) + (monthly_leave_balance || 0);
+
+      const breakdown = calculateMultiDateBreakdown(expandedDates, paidTotal, isHalfDay, holidaysList);
+
       // Also add probation warning to breakdown
       breakdown.inProbation = inProbation;
       // Add actual balance for messaging
-      breakdown.actualBalance = (available_leaves || 0) + (comp_off_leaves || 0);
-      
+      breakdown.actualBalance = paidTotal;
+
       setLeaveBreakdown(breakdown);
     } else {
       setLeaveBreakdown(null);
     }
-  }, [expandedDates, selectedTypeId, myLeaves, user, isHalfDay, available_leaves, comp_off_leaves, holidaysList]);
+  }, [expandedDates, selectedTypeId, myLeaves, user, isHalfDay, available_leaves, comp_off_leaves, monthly_leave_balance, holidaysList]);
 
   const onSubmit = (data) => {
     console.log("[Frontend Component] Rendering onSubmit in useLeaveForm.js");
@@ -126,7 +126,7 @@ export const useLeaveForm = (onSuccess) => {
     formattedDates.sort();
 
     // Synchronously calculate working days to avoid stale state issues
-    const syncBreakdown = calculateMultiDateBreakdown(expandedDates, (available_leaves || 0) + (comp_off_leaves || 0), data.is_half_day, holidaysList);
+    const syncBreakdown = calculateMultiDateBreakdown(expandedDates, (available_leaves || 0) + (comp_off_leaves || 0) + (monthly_leave_balance || 0), data.is_half_day, holidaysList);
 
     const requestPayload = {
       leave_type_id: data.leave_type_id,

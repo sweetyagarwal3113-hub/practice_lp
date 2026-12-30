@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { LayoutDashboard, Calendar, Users, Settings, LogOut, Inbox, Briefcase, FileText, Clock, FileBarChart, CalendarDays, FolderOpen, RefreshCcw, Activity, User, CheckCircle2, Bell, PlusCircle, Megaphone, Gift, Menu, X } from "lucide-react"
+import { LayoutDashboard, Calendar, Users, Settings, LogOut, Inbox, Briefcase, FileText, Clock, FileBarChart, CalendarDays, FolderOpen, RefreshCcw, Activity, User, CheckCircle2, Bell, PlusCircle, Megaphone, Gift, CalendarCheck, Menu, X } from "lucide-react"
 import { useContext, useState, useEffect, useRef } from "react"
 import { useAuth } from "../../context/AuthContext"
 import { useNotifications } from "../../hooks/useNotifications"
@@ -10,7 +10,7 @@ export default function Layout({ children }) {
   const navigate = useNavigate()
   // const { currentUser, setRole } = useContext(LeaveContext) // Puraana mock system
   const { user, role, logout } = useAuth(); // Naya Asli system
-  const { notificationsList, pendingLeavesCount, pendingVerificationCount } = useNotifications();
+  const { notificationsList, pendingLeavesCount } = useNotifications();
   const [showNotifications, setShowNotifications] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const notificationRef = useRef(null);
@@ -54,7 +54,6 @@ export default function Layout({ children }) {
     const clearPaths = [
       '/notifications',
       '/admin/leave-queue',
-      '/admin/verification-queue',
       '/admin/comp-off'
     ];
     if (clearPaths.includes(location.pathname)) {
@@ -142,6 +141,10 @@ export default function Layout({ children }) {
 
           {role === 'employee' && (
             <>
+              <Link to="/optional-holidays" className={`flex items-center whitespace-nowrap px-4 py-3 rounded-lg transition-colors text-base font-medium ${isActive('/optional-holidays') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
+                <CalendarCheck className="w-5 h-5 mr-3 shrink-0" />
+                Optional Holidays
+              </Link>
               <Link to="/apply-leave" className={`flex items-center px-4 py-3 rounded-lg transition-all duration-300 text-base font-medium group ${isActive('/apply-leave') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
                 <PlusCircle className={`w-5 h-5 mr-3 transition-transform duration-300 ${!isActive('/apply-leave') && 'group-hover:translate-x-1'}`} />
                 Apply Leave
@@ -173,11 +176,6 @@ export default function Layout({ children }) {
                 Leave Approval Queue
                 {pendingLeavesCount > 0 && !isActive('/admin/leave-queue') && <span className="ml-auto w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>}
               </Link>
-              <Link to="/admin/verification-queue" className={`flex items-center whitespace-nowrap px-4 py-3 rounded-lg transition-colors text-base font-medium ${isActive('/admin/verification-queue') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
-                <CheckCircle2 className="w-5 h-5 mr-3 shrink-0" />
-                Verification Queue
-                {pendingVerificationCount > 0 && !isActive('/admin/verification-queue') && <span className="ml-auto w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>}
-              </Link>
               <Link to="/admin/employees" className={`flex items-center whitespace-nowrap px-4 py-3 rounded-lg transition-colors text-base font-medium ${isActive('/admin/employees') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
                 <Users className="w-5 h-5 mr-3 shrink-0" />
                 Employees
@@ -193,6 +191,10 @@ export default function Layout({ children }) {
               <Link to="/admin/employee-leaves" className={`flex items-center whitespace-nowrap px-4 py-3 rounded-lg transition-colors text-base font-medium ${isActive('/admin/employee-leaves') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
                 <FileText className="w-5 h-5 mr-3 shrink-0" />
                 Employee Leaves
+              </Link>
+              <Link to="/admin/optional-holidays" className={`flex items-center whitespace-nowrap px-4 py-3 rounded-lg transition-colors text-base font-medium ${isActive('/admin/optional-holidays') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
+                <CalendarCheck className="w-5 h-5 mr-3 shrink-0" />
+                Optional Holidays
               </Link>
 
               <Link to="/holidays" className={`flex items-center px-4 py-3 rounded-lg transition-all duration-300 text-base font-medium group ${isActive('/holidays') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
@@ -219,6 +221,10 @@ export default function Layout({ children }) {
               <Link to="/hr/away" className={`flex items-center px-4 py-3 rounded-lg transition-all duration-300 text-base font-medium group ${isActive('/hr/away') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
                 <Calendar className={`w-5 h-5 mr-3 shrink-0 transition-transform duration-300 ${!isActive('/hr/away') && 'group-hover:translate-x-1'}`} />
                 Away Calendar
+              </Link>
+              <Link to="/admin/optional-holidays" className={`flex items-center whitespace-nowrap px-4 py-3 rounded-lg transition-colors text-base font-medium ${isActive('/admin/optional-holidays') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
+                <CalendarCheck className="w-5 h-5 mr-3 shrink-0" />
+                Optional Holidays
               </Link>
               <Link to="/holidays" className={`flex items-center px-4 py-3 rounded-lg transition-all duration-300 text-base font-medium group ${isActive('/holidays') ? 'bg-[#7e57c2] text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
                 <CalendarDays className={`w-5 h-5 mr-3 shrink-0 transition-transform duration-300 ${!isActive('/holidays') && 'group-hover:translate-x-1'}`} />
@@ -266,14 +272,15 @@ export default function Layout({ children }) {
                isActive('/admin') ? 'Admin Dashboard' : 
                isActive('/hr/dashboard') ? 'HR Dashboard' : 
                isActive('/admin/leave-queue') ? 'Leave Approval Queue' : 
-               isActive('/admin/verification-queue') ? 'Verification Queue' : 
                isActive('/admin/employees') ? 'Employee Directory' : 
                isActive('/admin/comp-off') ? 'Comp-Off Management' : 
                isActive('/admin/apply-leave') ? 'Apply Leave on Behalf' : 
                isActive('/leaves') ? 'Leave History' : 
                isActive('/hr/history') ? 'Leave History' : 
                isActive('/my-comp-offs') ? 'My Comp-Offs' :
-               isActive('/holidays') ? 'Company Holidays' : 
+               isActive('/holidays') ? 'Company Holidays' :
+               isActive('/optional-holidays') ? 'Optional Holidays' :
+               isActive('/admin/optional-holidays') ? 'Optional Holidays' :
                isActive('/apply-leave') ? 'Apply for Leave' : 
                isActive('/profile') ? 'My Profile' : 
                isActive('/notifications') ? 'Notifications' : 

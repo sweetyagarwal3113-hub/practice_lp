@@ -16,13 +16,14 @@ import './App.css';
 
 import PendingVerification from './pages/PendingVerification';
 import AdminLeaveQueue from './pages/AdminLeaveQueue';
-import AdminVerificationQueue from './pages/AdminVerificationQueue';
 import AdminEmployees from './pages/AdminEmployees';
 import AdminEmployeeDetail from './pages/AdminEmployeeDetail';
 import AdminCompOff from './pages/AdminCompOff';
 import AdminApplyLeave from './pages/AdminApplyLeave';
 import AdminEmployeeLeaves from './pages/AdminEmployeeLeaves';
 import Holidays from './pages/Holidays';
+import OptionalHolidays from './pages/OptionalHolidays';
+import AdminOptionalHolidays from './pages/AdminOptionalHolidays';
 import Profile from './pages/Profile';
 import Notifications from './pages/Notifications';
 import LeaveCalendar from './pages/LeaveCalendar';
@@ -43,9 +44,9 @@ const queryClient = new QueryClient({
   },
 });
 const ProtectedRoute = ({ children, allowedRoles }) => {
-    console.log("[Frontend Component] Rendering ProtectedRoute in App.jsx");
+  console.log("[Frontend Component] Rendering ProtectedRoute in App.jsx");
   const { user, role, isVerified } = useAuth();
-  
+
   if (!user) {
     return <Navigate to="/login" replace />;
   }
@@ -70,98 +71,103 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <AuthProvider>
-            <Router>
-              <Routes>
-                {/* Public Routes */}
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/verify-otp" element={<VerifyOTP />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
+          <Router>
+            <Routes>
+              {/* Public Routes */}
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/verify-otp" element={<VerifyOTP />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
-                {/* Protected Routes wrapped in Layout */}
-                <Route path="/" element={
-                  <ProtectedRoute allowedRoles={['employee']}>
-                    <Layout><EmployeeDashboard /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/leaves" element={
-                  <ProtectedRoute allowedRoles={['employee']}>
-                    <Layout><EmployeeLeaves /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/apply-leave" element={
-                  <ProtectedRoute allowedRoles={['employee']}>
-                    <Layout><ApplyLeave /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/my-comp-offs" element={
-                  <ProtectedRoute allowedRoles={['employee']}>
-                    <Layout><EmployeeCompOff /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/holidays" element={
-                  <ProtectedRoute allowedRoles={['employee', 'admin', 'hr']}>
-                    <Layout><Holidays /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/profile" element={
-                  <ProtectedRoute allowedRoles={['employee', 'admin', 'hr']}>
-                    <Layout><Profile /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/notifications" element={
-                  <ProtectedRoute allowedRoles={['employee', 'admin', 'hr']}>
-                    <Layout><Notifications /></Layout>
-                  </ProtectedRoute>
-                } />
-                
-                {/* Admin Routes */}
-                <Route path="/admin" element={
-                  <ProtectedRoute allowedRoles={['admin']}>
-                    <Layout><AdminDashboard /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/admin/employees" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminEmployees /></Layout></ProtectedRoute>} />
-                <Route path="/admin/employees/:employeeId" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminEmployeeDetail /></Layout></ProtectedRoute>} />
-                <Route path="/admin/leave-queue" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminLeaveQueue /></Layout></ProtectedRoute>} />
-                <Route path="/admin/verification-queue" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminVerificationQueue /></Layout></ProtectedRoute>} />
-                <Route path="/admin/comp-off" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminCompOff /></Layout></ProtectedRoute>} />
-                <Route path="/admin/apply-leave" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminApplyLeave /></Layout></ProtectedRoute>} />
-                <Route path="/admin/employee-leaves" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminEmployeeLeaves /></Layout></ProtectedRoute>} />
-                <Route path="/admin/away" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><LeaveCalendar /></Layout></ProtectedRoute>} />
+              {/* Protected Routes wrapped in Layout */}
+              <Route path="/" element={
+                <ProtectedRoute allowedRoles={['employee']}>
+                  <Layout><EmployeeDashboard /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/leaves" element={
+                <ProtectedRoute allowedRoles={['employee']}>
+                  <Layout><EmployeeLeaves /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/apply-leave" element={
+                <ProtectedRoute allowedRoles={['employee']}>
+                  <Layout><ApplyLeave /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/my-comp-offs" element={
+                <ProtectedRoute allowedRoles={['employee']}>
+                  <Layout><EmployeeCompOff /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/holidays" element={
+                <ProtectedRoute allowedRoles={['employee', 'admin', 'hr']}>
+                  <Layout><Holidays /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/optional-holidays" element={
+                <ProtectedRoute allowedRoles={['employee']}>
+                  <Layout><OptionalHolidays /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/profile" element={
+                <ProtectedRoute allowedRoles={['employee', 'admin', 'hr']}>
+                  <Layout><Profile /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/notifications" element={
+                <ProtectedRoute allowedRoles={['employee', 'admin', 'hr']}>
+                  <Layout><Notifications /></Layout>
+                </ProtectedRoute>
+              } />
 
-                {/* HR Routes */}
-                <Route path="/hr/dashboard" element={
-                  <ProtectedRoute allowedRoles={['hr']}>
-                    <Layout><HRDashboard /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/hr/employees" element={
-                  <ProtectedRoute allowedRoles={['hr']}>
-                    <Layout><HREmployees /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/hr/employees/:employeeId" element={
-                  <ProtectedRoute allowedRoles={['hr']}>
-                    <Layout><HREmployeeDetail /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/hr/history" element={
-                  <ProtectedRoute allowedRoles={['hr']}>
-                    <Layout><HRLeaveHistory /></Layout>
-                  </ProtectedRoute>
-                } />
-                <Route path="/hr/away" element={
-                  <ProtectedRoute allowedRoles={['admin', 'hr']}>
-                    <Layout><LeaveCalendar /></Layout>
-                  </ProtectedRoute>
-                } />
+              {/* Admin Routes */}
+              <Route path="/admin" element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <Layout><AdminDashboard /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/employees" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminEmployees /></Layout></ProtectedRoute>} />
+              <Route path="/admin/employees/:employeeId" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminEmployeeDetail /></Layout></ProtectedRoute>} />
+              <Route path="/admin/leave-queue" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminLeaveQueue /></Layout></ProtectedRoute>} />
+              <Route path="/admin/comp-off" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminCompOff /></Layout></ProtectedRoute>} />
+              <Route path="/admin/apply-leave" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminApplyLeave /></Layout></ProtectedRoute>} />
+              <Route path="/admin/employee-leaves" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminEmployeeLeaves /></Layout></ProtectedRoute>} />
+              <Route path="/admin/optional-holidays" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><AdminOptionalHolidays /></Layout></ProtectedRoute>} />
+              <Route path="/admin/away" element={<ProtectedRoute allowedRoles={['admin', 'hr']}><Layout><LeaveCalendar /></Layout></ProtectedRoute>} />
 
-                {/* Catch all route */}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Router>
+              {/* HR Routes */}
+              <Route path="/hr/dashboard" element={
+                <ProtectedRoute allowedRoles={['hr']}>
+                  <Layout><HRDashboard /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/hr/employees" element={
+                <ProtectedRoute allowedRoles={['hr']}>
+                  <Layout><HREmployees /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/hr/employees/:employeeId" element={
+                <ProtectedRoute allowedRoles={['hr']}>
+                  <Layout><HREmployeeDetail /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/hr/history" element={
+                <ProtectedRoute allowedRoles={['hr']}>
+                  <Layout><HRLeaveHistory /></Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/hr/away" element={
+                <ProtectedRoute allowedRoles={['admin', 'hr']}>
+                  <Layout><LeaveCalendar /></Layout>
+                </ProtectedRoute>
+              } />
+
+              {/* Catch all route */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Router>
         </AuthProvider>
       </ToastProvider>
     </QueryClientProvider>

@@ -23,7 +23,7 @@ export const useMyBalances = () => {
   return useQuery({
     queryKey: ['leave_balances', user?.id],
     queryFn: async () => {
-      if (!user) return { available_leaves: 0, comp_off_leaves: 0 };
+      if (!user) return { available_leaves: 0, comp_off_leaves: 0, monthly_leave_balance: 0, profile: null };
       const token = localStorage.getItem('token');
       const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
         headers: { 'Authorization': `Bearer ${token}` }
@@ -32,7 +32,9 @@ export const useMyBalances = () => {
       const data = await res.json();
       return {
         available_leaves: data.user?.available_leaves || 0,
-        comp_off_leaves: data.user?.comp_off_leaves || 0
+        comp_off_leaves: data.user?.comp_off_leaves || 0,
+        monthly_leave_balance: data.user?.monthly_leave_balance || 0,
+        profile: data.user ?? null
       };
     },
     enabled: !!user,

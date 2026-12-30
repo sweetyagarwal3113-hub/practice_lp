@@ -1,17 +1,20 @@
 import { useState } from 'react';
-import { Gift, PlusCircle, AlertCircle, Clock, CheckCircle2, XCircle, Wallet, X } from 'lucide-react';
+import { Gift, PlusCircle, AlertCircle, Clock, CheckCircle2, XCircle, Wallet, X, CalendarDays } from 'lucide-react';
 import { useMyCompOffs } from '../hooks/useCompOff';
 import { useMyBalances } from '../hooks/useLeaves';
 import { Button } from '../components/ui/button';
 import RequestCompOffModal from '../components/employee-dashboard/RequestCompOffModal';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { isMonthlyEligible, monthlyEligibleFrom } from '../utils/monthlyLeaveUtils';
 
 export default function EmployeeCompOff() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCompOff, setSelectedCompOff] = useState(null);
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
   const { data: myCompOffs = [], isLoading } = useMyCompOffs();
-  const { data: { available_leaves: availableLeaves = 0, comp_off_leaves: compOffLeaves = 0 } = {} } = useMyBalances();
+  const { data: { available_leaves: availableLeaves = 0, comp_off_leaves: compOffLeaves = 0, monthly_leave_balance: monthlyLeave = 0, profile: balanceProfile = null } = {} } = useMyBalances();
+  const monthlyEligibleOn = monthlyEligibleFrom(balanceProfile);
+  const monthlyEligible = isMonthlyEligible(balanceProfile);
 
   const earnedCompOffs = myCompOffs
     .filter(req => req.status === 'approved')
@@ -73,7 +76,7 @@ export default function EmployeeCompOff() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 relative z-10 mx-auto max-w-3xl">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 relative z-10 mx-auto max-w-5xl">
 
           {/* Card 1: Comp-Offs */}
           <div
@@ -85,7 +88,23 @@ export default function EmployeeCompOff() {
             <div className="text-3xl font-black text-gray-800">{isLoading ? <Clock className="w-5 h-5 animate-spin text-gray-400" /> : compOffLeaves}</div>
           </div>
 
-          {/* Card 2: Final Balance */}
+          {/* Card 2: Monthly Leave */}
+          <div className="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 flex flex-col items-center text-center relative">
+            <CalendarDays className="w-5 h-5 text-indigo-500 mb-1.5" />
+            <h3 className="text-sm font-bold text-gray-700">Monthly Leave</h3>
+            <p className="text-[11px] text-gray-500 mb-2 leading-tight h-6">
+              {monthlyEligible ? 'Added next month if no leave was taken' : 'Available after probation'}
+            </p>
+            {monthlyEligible ? (
+              <div className="text-3xl font-black text-gray-800">{isLoading ? <Clock className="w-5 h-5 animate-spin text-gray-400" /> : monthlyLeave}</div>
+            ) : (
+              <p className="text-xs font-semibold text-gray-600 mt-1">
+                {monthlyEligibleOn ? `From ${monthlyEligibleOn.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : 'Not available'}
+              </p>
+            )}
+          </div>
+
+          {/* Card 3: Final Balance */}
           <div className="bg-gradient-to-br from-[#7e57c2] to-[#6b48a8] shadow-lg rounded-xl p-4 flex flex-col items-center text-center relative transform md:scale-[1.02] transition-transform">
             <CheckCircle2 className="w-5 h-5 text-white mb-1.5" />
             <h3 className="text-sm font-bold text-white">Current Balance</h3>
