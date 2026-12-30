@@ -97,7 +97,7 @@ export const useNotifications = () => {
           icon: AlertCircle,
           iconBg: 'bg-yellow-100 text-yellow-600',
           isUnread: tDate.getTime() > lastReadTime,
-          link: isHr ? '/hr/employees' : '/admin/verification-queue'
+          link: isHr ? '/hr/employees' : '/admin/employees'
         });
       });
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import { Clock, CalendarDays, AlertTriangle } from 'lucide-react';
+import { Clock, CalendarDays } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
 
@@ -10,7 +10,7 @@ function getGreeting() {
   return 'Good Evening';
 }
 
-export default function DashboardHeader({ pendingVerifsCount }) {
+export default function DashboardHeader() {
   const { user } = useContext(AuthContext);
   const firstName = user?.full_name?.replace(/\badmin\b/i, '').trim().split(' ')[0] || 'Admin';
   
@@ -56,12 +56,6 @@ export default function DashboardHeader({ pendingVerifsCount }) {
           </div>
         </div>
 
-        {pendingVerifsCount > 0 && (
-          <Link to="/admin/verification-queue" className="inline-flex items-center gap-1.5 bg-amber-400 text-amber-900 px-3 py-1.5 rounded-lg text-sm font-bold shadow-sm hover:bg-amber-300 transition-colors">
-            <AlertTriangle className="w-4 h-4" />
-            {pendingVerifsCount} verification{pendingVerifsCount > 1 ? 's' : ''} pending
-          </Link>
-        )}
       </div>
     </div>
   );
