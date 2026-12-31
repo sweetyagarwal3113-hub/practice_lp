@@ -4,6 +4,8 @@ const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+const monthKey = (year, month) => `${year}-${`0${month + 1}`.slice(-2)}`;
+
 const todayYmd = () => {
   const now = new Date();
   return `${now.getFullYear()}-${`0${now.getMonth() + 1}`.slice(-2)}-${`0${now.getDate()}`.slice(-2)}`;
@@ -87,6 +89,29 @@ export default function OptionalHolidayCalendar({ year, pool, picks, quota, onTo
                 );
               })}
             </div>
+            <ul className="mt-3 space-y-1">
+              {pool.filter(h => h.date.startsWith(monthKey(year, month))).sort((a, b) => a.date.localeCompare(b.date)).map(h => {
+                const isPicked = picks.includes(h.id);
+                const weekend = isWeekendYmd(h.date);
+                const clickable = canToggle(h);
+                const dot = isPicked ? "bg-[#7e57c2]" : weekend ? "border border-dashed border-gray-400" : "border border-[#7e57c2]";
+                return (
+                  <li key={h.id}>
+                    <button
+                      type="button"
+                      aria-pressed={isPicked}
+                      disabled={!clickable}
+                      onClick={() => clickable && onToggle(h.id)}
+                      className={`w-full flex items-start gap-2 rounded-md px-2 py-1 text-left text-xs ${clickable ? "hover:bg-gray-50 cursor-pointer" : "cursor-default"}`}
+                    >
+                      <span className={`mt-0.5 w-2.5 h-2.5 shrink-0 rounded-sm ${dot}`} />
+                      <span className="text-gray-500 shrink-0">{h.date.slice(8, 10)} {MONTH_NAMES[month].slice(0, 3)}</span>
+                      <span className={`min-w-0 break-words ${isPicked ? "font-semibold text-[#7e57c2]" : "text-gray-800"}`}>{h.name}{weekend ? " (weekend)" : ""}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         ))}
       </div>
